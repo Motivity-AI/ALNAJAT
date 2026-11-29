@@ -611,6 +611,9 @@ async function main() {
       await page.evaluate(() => window.openAllSudanScenarios());
       await page.locator('#pn [data-story="north"]').waitFor({ state: "visible", timeout: 5000 });
       check("All-Sudan regional stories open from the offline shell", await page.locator('#pn [data-story]').count() === 4);
+      await page.evaluate(() => window.openAlnajatAfterRoad());
+      await page.locator("#pn .aar-dialog").getByText("الدفتر الأزرق: حكاية ما بعد الطريق").waitFor({ state: "visible", timeout: 5000 });
+      check("Blue Notebook is available from the offline shell", await page.locator("#pn .aar-dialog").isVisible());
       await page.evaluate(() => document.getElementById("pn").classList.remove("on"));
       await page.locator("#alnajat-privacy-link").click();
       await page.locator("#ar h1").waitFor({ state: "visible", timeout: 5000 });
