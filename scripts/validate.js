@@ -243,6 +243,30 @@ try {
   ]) if (!browserTest.includes(marker)) fail("Browser suite is missing All-Sudan release gate: " + marker);
   else pass("Cross-browser suite covers All-Sudan routes, saved choices and civic source links");
 
+  const afterRoad = read("alnajat-after-road.js");
+  if (!html.includes('alnajat-after-road.js?v=1') || !sw.includes("'./alnajat-after-road.js?v=1'")) {
+    fail("Blue Notebook campaign is not loaded by both the page and offline shell");
+  } else pass("Blue Notebook campaign is wired into the online page and offline shell");
+  for (const marker of [
+    'const SAVE_KEY = "alnajat_after_road_v1"',
+    'const ARCHIVE_KEY = "alnajat_after_road_archive_v1"',
+    'function validateGraph()',
+    'role="dialog" aria-modal="true" aria-labelledby="aar-title"',
+    'function resolveEnding()',
+    'window.openAlnajatAfterRoad=open'
+  ]) if (!afterRoad.includes(marker)) fail("Blue Notebook campaign is missing required safety or story marker: " + marker);
+  else pass("Blue Notebook campaign has isolated saves, bilingual graph checks and earned endings");
+  for (const marker of [
+    'Blue Notebook campaign is reachable from the main menu',
+    'Blue Notebook opens as a labelled modal dialog',
+    'Blue Notebook choice saves to its independent key',
+    'Blue Notebook leaves the original player save unchanged',
+    'Blue Notebook resumes its saved scene after reload',
+    'Blue Notebook ending renders in English',
+    'Blue Notebook is available from the offline shell'
+  ]) if (!browserTest.includes(marker)) fail("Browser suite is missing Blue Notebook release gate: " + marker);
+  else pass("Browser suite covers Blue Notebook menu, save isolation, resume, bilingual ending and offline availability");
+
   const storyNodeIds = new Set();
   const baseStory = html.match(/const S=\{([\s\S]*?)\n\};/);
   if (!baseStory) fail("Could not locate the base story node table");
