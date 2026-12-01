@@ -379,6 +379,73 @@ async function main() {
       document.getElementById("pn").classList.remove("on");
     });
 
+    // Independent Blue Notebook campaign: new narrative, bilingual rendering, save isolation and resume.
+    await page.evaluate(() => { document.documentElement.lang = "ar"; document.documentElement.dir = "rtl"; window.showMenu(); });
+    const afterRoadLauncher = page.getByRole("button", { name: /الدفتر الأزرق: حكاية جديدة/ });
+    await afterRoadLauncher.waitFor({ state: "visible", timeout: 5000 });
+    await afterRoadLauncher.click();
+    const afterRoadPanel = page.locator("#pn");
+    await afterRoadPanel.getByText("الدفتر الأزرق: حكاية ما بعد الطريق").waitFor({ state: "visible" });
+    const afterRoadDialog = await afterRoadPanel.evaluate(p => {
+      const d = p.querySelector('[role="dialog"]');
+      return !!d && d.getAttribute("aria-modal") === "true" &&
+        !!d.getAttribute("aria-labelledby") && !!d.querySelector("#aar-title");
+    });
+    check("Blue Notebook opens as a labelled modal dialog", afterRoadDialog);
+    check("Blue Notebook campaign is reachable from the main menu", await afterRoadPanel.isVisible());
+    await page.keyboard.press("Escape");
+    check("Blue Notebook dialog closes and restores launcher focus",
+      await page.evaluate(() => document.activeElement === document.querySelector("#app [data-after-road] button")));
+    await afterRoadLauncher.click();
+    await afterRoadPanel.getByRole("button", { name: "ابدأ الحكاية" }).click();
+    await afterRoadPanel.getByText("الفصل الأول: الدفتر الأزرق").waitFor({ state: "visible" });
+    const originalSaveBeforeAfterRoad = await page.evaluate(() => localStorage.getItem("najat_saves_v2"));
+    await afterRoadPanel.locator(".aar-choice").nth(0).click();
+    await afterRoadPanel.getByText("الفصل الأول: أصوات لا تشبه بعضها").waitFor({ state: "visible" });
+    await afterRoadPanel.locator(".aar-choice").nth(0).click();
+    await afterRoadPanel.getByText("الفصل الأول: ورشة عم بشير").waitFor({ state: "visible" });
+    check("Blue Notebook choice saves to its independent key",
+      await page.evaluate(() => {
+        const v = JSON.parse(localStorage.getItem("alnajat_after_road_v1") || "null");
+        return v && v.scene === "workshop" && v.log.length === 2;
+      }));
+    check("Blue Notebook leaves the original player save unchanged",
+      await page.evaluate(expected => localStorage.getItem("najat_saves_v2") === expected, originalSaveBeforeAfterRoad));
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.locator("#app h1").waitFor({ state: "visible" });
+    await page.evaluate(() => window.openAlnajatAfterRoad());
+    await afterRoadPanel.getByRole("button", { name: "تابع من حيث توقفت" }).waitFor({ state: "visible" });
+    await afterRoadPanel.getByRole("button", { name: "تابع من حيث توقفت" }).click();
+    await afterRoadPanel.getByText("الفصل الأول: ورشة عم بشير").waitFor({ state: "visible" });
+    check("Blue Notebook resumes its saved scene after reload",
+      await page.evaluate(() => JSON.parse(localStorage.getItem("alnajat_after_road_v1") || "null")?.scene === "workshop"));
+    for (let i = 0; i < 7; i++) await afterRoadPanel.locator(".aar-choice").nth(0).click();
+    await afterRoadPanel.getByText("نهاية: موجة تجمع الناس").waitFor({ state: "visible" });
+    check("Blue Notebook reaches an earned Arabic ending after nine choices",
+      await page.evaluate(() => {
+        const v = JSON.parse(localStorage.getItem("alnajat_after_road_v1") || "null");
+        return v?.ended === true && v.ending === "shared" && v.log.length === 9;
+      }));
+    check("Blue Notebook leaves the original save unchanged through its ending",
+      await page.evaluate(expected => localStorage.getItem("najat_saves_v2") === expected, originalSaveBeforeAfterRoad));
+    await page.evaluate(() => {
+      document.documentElement.lang = "en";
+      document.documentElement.dir = "ltr";
+      window.openAlnajatAfterRoad();
+    });
+    await afterRoadPanel.getByRole("button", { name: /Replay for a different ending/ }).click();
+    await afterRoadPanel.getByText("Chapter One: The Blue Notebook").waitFor({ state: "visible" });
+    for (let i = 0; i < 9; i++) await afterRoadPanel.locator(".aar-choice").nth(0).click();
+    await afterRoadPanel.getByText("Ending: A Frequency That Brings People Together").waitFor({ state: "visible" });
+    check("Blue Notebook ending renders in English",
+      await page.evaluate(() => document.documentElement.lang === "en" &&
+        JSON.parse(localStorage.getItem("alnajat_after_road_v1") || "null")?.ending === "shared"));
+    await page.evaluate(() => {
+      document.documentElement.lang = "ar";
+      document.documentElement.dir = "rtl";
+      document.getElementById("pn").classList.remove("on");
+    });
+
     // Independent Missing Message puzzle: accessible dialog, logical order, outcomes and save isolation.
     await page.evaluate(() => window.showMenu());
     await page.evaluate(() => { document.documentElement.lang = "ar"; document.documentElement.dir = "rtl"; });
@@ -544,6 +611,9 @@ async function main() {
       await page.evaluate(() => window.openAllSudanScenarios());
       await page.locator('#pn [data-story="north"]').waitFor({ state: "visible", timeout: 5000 });
       check("All-Sudan regional stories open from the offline shell", await page.locator('#pn [data-story]').count() === 4);
+      await page.evaluate(() => window.openAlnajatAfterRoad());
+      await page.locator("#pn .aar-dialog").getByText("الدفتر الأزرق: حكاية ما بعد الطريق").waitFor({ state: "visible", timeout: 5000 });
+      check("Blue Notebook is available from the offline shell", await page.locator("#pn .aar-dialog").isVisible());
       await page.evaluate(() => document.getElementById("pn").classList.remove("on"));
       await page.locator("#alnajat-privacy-link").click();
       await page.locator("#ar h1").waitFor({ state: "visible", timeout: 5000 });

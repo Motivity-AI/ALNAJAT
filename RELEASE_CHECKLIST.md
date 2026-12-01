@@ -66,3 +66,13 @@ These checks are not represented by a passing local Chromium CI run:
 Do not merge or announce a stable global release until all required automated checks pass on the exact candidate and the live-site, device, accessibility, editorial and rights gates have been reviewed. A successful CI run is evidence for the checks it actually executes; it is not a substitute for the checks above.
 
 لا تُدمج النسخة ولا تُعلن مستقرة عالمياً قبل نجاح الاختبارات الآلية على النسخة المرشحة نفسها، ومراجعة الموقع المنشور والأجهزة وإمكانية الوصول والتحرير والحقوق. نجاح CI يثبت الاختبارات التي ينفذها فقط، ولا يحل محل المراجعات الأخرى.
+
+## Blue Notebook optional campaign — release verification
+
+- [ ] Static validation confirms every Blue Notebook scene has Arabic/English title, text and choice labels, and every literal target resolves.
+- [ ] Chromium, Firefox and WebKit verify campaign launch, accessible dialog behavior, independent save, resume after reload, replay archive and bilingual ending.
+- [ ] Chromium and Firefox verify the campaign opens from the offline shell; WebKit verifies its script is precached.
+- [ ] Confirm the original story save, 119-node graph, nine original endings and existing expansion saves remain unchanged.
+- [ ] Review the complete narrative and all three endings in Arabic and English before merge.
+- [ ] Verify keyboard-only operation and screen-reader announcements; automated dialog checks are not an accessibility certification.
+- [ ] Test on a real low-end Android phone and iPhone before public release.
