@@ -75,7 +75,8 @@
   function showChapterCard(title) {
     const root = app();
     if (root) root.setAttribute("data-cinema-chapter", title);
-    if (!state.enabled || (reduced && reduced.matches)) return;
+    if (!state.enabled) return;
+    const motionAllowed = !(reduced && reduced.matches);
     let card = document.getElementById("alnajat-chapter-card");
     if (!card) {
       card = document.createElement("div");
@@ -89,6 +90,7 @@
     if (titleNode) titleNode.textContent = title;
     if (kicker) kicker.textContent = t("النجاة · رحلة لا تُنسى", "ALNAJAT · THE JOURNEY");
     card.classList.remove("show");
+    if (!motionAllowed) return;
     void card.offsetWidth;
     card.classList.add("show");
     if (state.chapterTimer) clearTimeout(state.chapterTimer);
