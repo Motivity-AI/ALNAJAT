@@ -40,7 +40,7 @@ jobs:
       - name: Install pinned Playwright
         run: npm install --no-package-lock --ignore-scripts
       - name: Install browser engine
-        run: npx playwright install --with-deps ${{ matrix.browser }}
+        run: npx playwright install ${{ matrix.browser }}
       - name: Run browser smoke and functional tests
         env:
           PLAYWRIGHT_BROWSER: ${{ matrix.browser }}
