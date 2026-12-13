@@ -21,7 +21,7 @@ try{
  const html=read("index.html"),sw=read("sw.js");
  if(!html.includes('alnajat-journey-archive.js?v=1'))fail("Journey archive is not loaded by the page");
  if(!sw.includes("'./alnajat-journey-archive.js?v=1'"))fail("Journey archive is not cached for offline use");
- if(!sw.includes("najat-v47"))fail("Service worker cache version was not advanced");
+ if(!sw.includes("najat-v48"))fail("Service worker cache version was not advanced");
  if(!html.includes('alnajat-after-road.js?v=1'))fail("Existing Blue Notebook story script must remain present");
  if(!html.includes("function exportStoryV5"))fail("Existing original story exporter must remain present");
  if(!process.exitCode)pass("Complete-story export, replay guard, privacy and offline wiring checks passed");
