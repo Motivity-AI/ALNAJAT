@@ -205,8 +205,8 @@ async function main() {
     check("Cinematic controls are available and labelled on a story scene",
       await cinemaBar.getAttribute("role") === "group" &&
       await cinemaBar.getAttribute("aria-label") === "إعدادات الحركة السينمائية" &&
-      await cinemaBar.getByRole("button").getAttribute("aria-pressed") === "true");
-    await cinemaBar.getByRole("button").click();
+      await cinemaBar.getByRole("button").first().getAttribute("aria-pressed") === "true");
+    await cinemaBar.getByRole("button").first().click();
     check("Cinematic motion can be disabled without changing the story or save",
       await page.locator("#app").getAttribute("data-cinematic") === "off" &&
       await page.evaluate(() => {
@@ -215,7 +215,7 @@ async function main() {
         return saved.enabled === false && journey.auto?.id === "d0";
       }) &&
       (await page.locator("#app .tx").innerText()) === firstSceneText);
-    await cinemaBar.getByRole("button").click();
+    await cinemaBar.getByRole("button").first().click();
     check("Cinematic motion preference can be re-enabled independently",
       await page.locator("#app").getAttribute("data-cinematic") === "balanced" &&
       await page.evaluate(() => JSON.parse(localStorage.getItem("alnajat_cinematic_v1") || "{}").enabled === true));
