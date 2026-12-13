@@ -8,7 +8,7 @@
 
   const KEY = "alnajat_cinematic_v1";
   const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
-  const state = { enabled: true, intensity: "balanced", scene: "" };
+  const state = { enabled: true, intensity: "balanced", scene: "", chapter: "", chapterTimer: null };
   const read = () => {
     try {
       const saved = JSON.parse(localStorage.getItem(KEY) || "null");
@@ -46,6 +46,17 @@
     #alnajat-cinema-bar button { font:inherit; border:1px solid var(--bd); border-radius:7px; padding:5px 9px;
       color:var(--fg); background:var(--card); min-height:34px; cursor:pointer; }
     #alnajat-cinema-bar button:focus-visible { outline:2px solid var(--ac); outline-offset:2px; }
+
+    #alnajat-chapter-card { position:fixed; inset:0; z-index:99980; display:grid; place-items:center; padding:24px;
+      pointer-events:none; opacity:0; visibility:hidden; background:radial-gradient(ellipse at center,rgba(17,13,10,.76),rgba(10,8,7,.94));
+      -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px); transition:opacity .38s ease,visibility .38s ease; }
+    #alnajat-chapter-card.show { opacity:1; visibility:visible; }
+    #alnajat-chapter-card .ac-chapter-frame { width:min(620px,100%); text-align:center; padding:clamp(28px,7vw,54px) 18px;
+      border-block:1px solid rgba(224,129,63,.55); transform:translateY(14px) scale(.985); transition:transform .65s cubic-bezier(.2,.7,.2,1); }
+    #alnajat-chapter-card.show .ac-chapter-frame { transform:none; }
+    #alnajat-chapter-card .ac-chapter-kicker { color:#e5b27f; font:600 11px/1.5 system-ui,sans-serif; letter-spacing:.22em; margin-bottom:14px; }
+    #alnajat-chapter-card .ac-chapter-title { color:#fff5e8; font:700 clamp(24px,6vw,42px)/1.45 "Segoe UI",Tahoma,Arial,sans-serif; text-wrap:balance; }
+    #alnajat-chapter-card .ac-chapter-rule { width:46px; height:2px; margin:20px auto 0; background:#d17b42; }
     @keyframes alnajat-camera-drift { 0%{transform:scale(1) translate3d(0,0,0);filter:saturate(.92)} 100%{transform:scale(1.035) translate3d(0,-1px,0);filter:saturate(1.04)} }
     @keyframes alnajat-text-arrive { from{opacity:.35;transform:translateY(9px)} to{opacity:1;transform:none} }
     @keyframes alnajat-line-in { from{transform:scaleX(0);opacity:0} to{transform:scaleX(1);opacity:1} }
@@ -61,6 +72,28 @@
   document.head.appendChild(style);
 
   function app() { return document.getElementById("app"); }
+  function showChapterCard(title) {
+    const root = app();
+    if (root) root.setAttribute("data-cinema-chapter", title);
+    if (!state.enabled || (reduced && reduced.matches)) return;
+    let card = document.getElementById("alnajat-chapter-card");
+    if (!card) {
+      card = document.createElement("div");
+      card.id = "alnajat-chapter-card";
+      card.setAttribute("aria-hidden", "true");
+      card.innerHTML = '<div class="ac-chapter-frame"><div class="ac-chapter-kicker"></div><div class="ac-chapter-title"></div><div class="ac-chapter-rule"></div></div>';
+      document.body.appendChild(card);
+    }
+    const titleNode = card.querySelector(".ac-chapter-title");
+    const kicker = card.querySelector(".ac-chapter-kicker");
+    if (titleNode) titleNode.textContent = title;
+    if (kicker) kicker.textContent = t("النجاة · رحلة لا تُنسى", "ALNAJAT · THE JOURNEY");
+    card.classList.remove("show");
+    void card.offsetWidth;
+    card.classList.add("show");
+    if (state.chapterTimer) clearTimeout(state.chapterTimer);
+    state.chapterTimer = setTimeout(function () { card.classList.remove("show"); }, state.intensity === "subtle" ? 1100 : 1850);
+  }
   function sync() {
     const root = app();
     if (!root) return;
@@ -69,6 +102,8 @@
     root.classList.toggle("cinema-subtle", state.enabled && state.intensity === "subtle");
     root.classList.toggle("cinema-live", state.enabled && !(reduced && reduced.matches));
     root.setAttribute("data-cinematic", state.enabled ? state.intensity : "off");
+    const chapterCard = document.getElementById("alnajat-chapter-card");
+    if (chapterCard && (!state.enabled || (reduced && reduced.matches))) chapterCard.classList.remove("show");
     const bar = document.getElementById("alnajat-cinema-bar");
     if (bar) {
       const label = bar.querySelector("[data-cinema-label]");
@@ -110,6 +145,11 @@
     const heading = root.querySelector(".ch");
     const text = root.querySelector(".tx");
     const id = (typeof window.id !== "undefined" && window.id) ? String(window.id) : "";
+    const chapterTitle = heading ? heading.textContent.trim() : "";
+    if (chapterTitle && chapterTitle !== state.chapter) {
+      state.chapter = chapterTitle;
+      showChapterCard(chapterTitle);
+    }
     const signature = id + "|" + (heading ? heading.textContent : "") + "|" + (text ? text.textContent.slice(0, 80) : "");
     if (signature !== state.scene) {
       state.scene = signature;
