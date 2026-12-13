@@ -94,7 +94,7 @@ try {
   }
 
   const cinematic = read("alnajat-cinematic-director.js");
-  for (const marker of ["prefers-reduced-motion:reduce", "alnajat_cinematic_v1", "window.matchMedia", "function ensureBar()", "function markScene()"]) {
+  for (const marker of ["prefers-reduced-motion:reduce", "alnajat_cinematic_v1", "window.matchMedia", "function ensureBar()", "function markScene()", "alnajat-chapter-card", "data-cinema-chapter"]) {
     if (!cinematic.includes(marker)) fail("Cinematic direction guard missing: " + marker);
   }
   if (!html.includes("alnajat-cinematic-director.js?v=2") || !sw.includes("'./alnajat-cinematic-director.js?v=2'")) {
