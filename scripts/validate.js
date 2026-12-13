@@ -93,6 +93,14 @@ try {
     fail("Director and privacy navigation layer v4 is not loaded by both page and offline shell");
   }
 
+  const theatre = read("alnajat-theatre-mode.js");
+  for (const marker of ["alnajat_theatre_v1", "data-theatre-toggle", "alnajat-theatre", "aria-pressed", "function sync()"]) {
+    if (!theatre.includes(marker)) fail("Theatre mode feature is missing: " + marker);
+  }
+  if (!markup.includes('alnajat-theatre-mode.js?v=1') || !sw.includes("'./alnajat-theatre-mode.js?v=1'")) {
+    fail("Theatre mode is not loaded by both the page and offline shell");
+  } else pass("Immersive theatre mode is wired online and offline with an isolated preference key");
+
   const cinematic = read("alnajat-cinematic-director.js");
   for (const marker of ["prefers-reduced-motion:reduce", "alnajat_cinematic_v1", "window.matchMedia", "function ensureBar()", "function markScene()", "alnajat-chapter-card", "data-cinema-chapter"]) {
     if (!cinematic.includes(marker)) fail("Cinematic direction guard missing: " + marker);
