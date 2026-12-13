@@ -55,7 +55,7 @@ try{
  const page=fs.readFileSync(path.join(root,"index.html"),"utf8");
  const sw=fs.readFileSync(path.join(root,"sw.js"),"utf8");
  if(!page.includes('alnajat-message-quest.js?v=1')||!sw.includes("'./alnajat-message-quest.js?v=1'"))fail("Puzzle script and offline shell versions differ");
- if(!sw.includes("const VERSION = 'najat-v49'"))fail("Puzzle release requires Service Worker cache najat-v49");
+ if(!sw.includes("const VERSION = 'najat-v50'"))fail("Puzzle release requires Service Worker cache najat-v50");
  for(const marker of ["aria-labelledby","bindDialogKeys","event.key","Escape","event.shiftKey","returnFocus"])if(!source.includes(marker))fail("Accessible dialog behavior missing: "+marker);
  if(!process.exitCode)pass("Bilingual puzzle, isolated storage, privacy disclosure, accessible dialog and offline cache are consistent");
 }catch(error){fail(error.stack||String(error));}
