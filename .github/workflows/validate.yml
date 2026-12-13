@@ -39,7 +39,9 @@ jobs:
           node-version: 20
       - name: Install pinned Playwright
         run: npm install --no-package-lock --ignore-scripts
-      - name: Install browser engine
+      - name: Remove unreachable optional Microsoft apt source
+        run: sudo grep -ril 'packages.microsoft.com' /etc/apt/sources.list.d | xargs -r sudo rm -f
+      - name: Install browser engine and system dependencies
         run: npx playwright install --with-deps ${{ matrix.browser }}
       - name: Run browser smoke and functional tests
         env:

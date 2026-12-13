@@ -30,7 +30,7 @@ try {
   if (!read(".github/workflows/validate.yml").includes("browser: [chromium, firefox, webkit]")) {
     fail("Cross-browser release matrix must include Chromium, Firefox and WebKit");
   } else pass("Browser QA matrix covers Chromium, Firefox and WebKit");
-  for (const marker of ["First-run tutorial opens as a labelled modal dialog", "Tutorial closes with Escape and restores focus"]) {
+  for (const marker of ["First-run tutorial opens as a labelled modal dialog", "Tutorial closes with Escape and restores focus", "Cinematic controls are available and labelled on a story scene", "Cinematic motion can be disabled without changing the story or save", "Cinematic motion preference can be re-enabled independently"]) {
     if (!browserTest.includes(marker)) fail("Browser suite is missing tutorial accessibility coverage: " + marker);
   }
   for (const marker of ["window.closeHowToPlay = function()", 'pn.setAttribute("role","dialog")', 'pn.setAttribute("aria-modal","true")', 'event.key==="Escape"']) {
@@ -93,6 +93,15 @@ try {
     fail("Director and privacy navigation layer v4 is not loaded by both page and offline shell");
   }
 
+  const cinematic = read("alnajat-cinematic-director.js");
+  for (const marker of ["prefers-reduced-motion:reduce", "alnajat_cinematic_v1", "window.matchMedia", "function ensureBar()", "function markScene()", "alnajat-chapter-card", "data-cinema-chapter"]) {
+    if (!cinematic.includes(marker)) fail("Cinematic direction guard missing: " + marker);
+  }
+  if (!html.includes("alnajat-cinematic-director.js?v=2") || !sw.includes("'./alnajat-cinematic-director.js?v=2'")) {
+    fail("Cinematic director is not loaded by both page and offline shell");
+  } else pass("Cinematic director is wired into the page and offline shell");
+  if (/\b(fetch|XMLHttpRequest|sendBeacon|WebSocket)\s*\(/.test(cinematic)) fail("Cinematic director must not make network requests");
+  else pass("Cinematic director has no external network requests");
   const version = (sw.match(/const VERSION\s*=\s*'([^']+)'/) || [])[1];
   if (!version) fail("Service worker cache version is missing");
   else pass("Service worker cache version: " + version);

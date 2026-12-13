@@ -1,5 +1,5 @@
 /* ==================== النجاة — Service Worker ==================== */
-const VERSION = 'najat-v46';
+const VERSION = 'najat-v48';
 const SHELL = [
   './',
   './index.html',
@@ -19,6 +19,7 @@ const SHELL = [
   './alnajat-message-quest.js?v=1',
   './alnajat-after-road.js?v=1',
   './alnajat-journey-archive.js?v=1',
+  './alnajat-cinematic-director.js?v=2',
   './sources.html',
   './privacy.html',
 ];

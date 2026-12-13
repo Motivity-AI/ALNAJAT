@@ -193,6 +193,32 @@ async function main() {
       await page.evaluate(() => !!document.activeElement?.matches("#app .btn")));
     const firstSceneText = await page.locator("#app .tx").innerText();
     check("Informed-content gate opens and starts the first scene", firstSceneText.length > 40);
+    await page.locator("#alnajat-chapter-card .ac-chapter-title").waitFor({ state: "attached", timeout: 5000 });
+    check("Reduced-motion preference suppresses cinematic motion and preserves the original scene",
+      await page.evaluate(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches) &&
+      !(await page.locator("#app").evaluate(node => node.classList.contains("cinema-live"))) &&
+      !(await page.locator("#alnajat-chapter-card").evaluate(node => node.classList.contains("show"))) &&
+      (await page.locator("#app .tx").innerText()) === firstSceneText);
+
+    const cinemaBar = page.locator("#alnajat-cinema-bar");
+    await cinemaBar.waitFor({ state: "visible", timeout: 5000 });
+    check("Cinematic controls are available and labelled on a story scene",
+      await cinemaBar.getAttribute("role") === "group" &&
+      await cinemaBar.getAttribute("aria-label") === "إعدادات الحركة السينمائية" &&
+      await cinemaBar.getByRole("button").getAttribute("aria-pressed") === "true");
+    await cinemaBar.getByRole("button").click();
+    check("Cinematic motion can be disabled without changing the story or save",
+      await page.locator("#app").getAttribute("data-cinematic") === "off" &&
+      await page.evaluate(() => {
+        const saved = JSON.parse(localStorage.getItem("alnajat_cinematic_v1") || "{}");
+        const journey = JSON.parse(localStorage.getItem("najat_saves_v2") || "{}");
+        return saved.enabled === false && journey.auto?.id === "d0";
+      }) &&
+      (await page.locator("#app .tx").innerText()) === firstSceneText);
+    await cinemaBar.getByRole("button").click();
+    check("Cinematic motion preference can be re-enabled independently",
+      await page.locator("#app").getAttribute("data-cinematic") === "balanced" &&
+      await page.evaluate(() => JSON.parse(localStorage.getItem("alnajat_cinematic_v1") || "{}").enabled === true));
 
     await page.locator("#app > button.btn").first().click();
     await page.waitForFunction(previous => {
