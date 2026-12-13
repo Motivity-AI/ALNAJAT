@@ -221,6 +221,14 @@ async function main() {
       await page.evaluate(() => JSON.parse(localStorage.getItem("alnajat_cinematic_v1") || "{}").enabled === true));
     const theatreToggle = cinemaBar.locator("[data-theatre-toggle]");
     await theatreToggle.waitFor({ state: "visible", timeout: 5000 });
+    const theatreBox = await theatreToggle.boundingBox();
+    const theatreStyle = await theatreToggle.evaluate(node => ({
+      display: getComputedStyle(node).display,
+      pointerEvents: getComputedStyle(node).pointerEvents
+    }));
+    check("Theatre control is visibly sized and touch accessible",
+      !!theatreBox && theatreBox.width >= 100 && theatreBox.height >= 40 &&
+      theatreStyle.display !== "none" && theatreStyle.pointerEvents !== "none");
     await theatreToggle.click();
     check("Theatre mode activates an immersive layout without changing story progress",
       await page.locator("body").evaluate(node => node.classList.contains("alnajat-theatre")) &&

@@ -56,10 +56,26 @@
     }
     body.alnajat-theatre #app .btn.pri { background:#a95b2b; border-color:transparent; }
     body.alnajat-theatre #mb { background:#211a14; color:#f3eadc; border-color:#574431; }
+    #alnajat-cinema-bar {
+      position:relative; z-index:20; flex-wrap:wrap; row-gap:8px;
+      overflow:visible; isolation:isolate;
+    }
+    #alnajat-cinema-bar .cinema-state { flex:1 1 100%; }
+    #alnajat-cinema-bar button {
+      display:inline-flex; align-items:center; justify-content:center;
+      flex:1 1 calc(50% - 8px); min-width:0; min-height:44px;
+      font:inherit; font-size:var(--fs-small); font-weight:700;
+      border:1px solid var(--bd); border-radius:9px;
+      padding:8px 10px; color:var(--fg); background:var(--card);
+      cursor:pointer; white-space:normal; line-height:1.35;
+      touch-action:manipulation; pointer-events:auto;
+    }
     #alnajat-cinema-bar [data-theatre-toggle] {
-      font:inherit; border:1px solid var(--bd); border-radius:7px;
-      padding:5px 9px; color:var(--fg); background:var(--card);
-      min-height:34px; cursor:pointer; white-space:nowrap;
+      border-color:#b98655; background:#3a281b; color:#fff0dc;
+      box-shadow:0 2px 10px #0002;
+    }
+    body.alnajat-theatre #alnajat-cinema-bar [data-theatre-toggle] {
+      background:#a95b2b; border-color:#d69a6c; color:#fff;
     }
     #alnajat-cinema-bar [data-theatre-toggle]:focus-visible {
       outline:2px solid var(--ac); outline-offset:2px;
