@@ -97,7 +97,7 @@ try {
   for (const marker of ["alnajat_theatre_v1", "data-theatre-toggle", "alnajat-theatre", "aria-pressed", "function sync()"]) {
     if (!theatre.includes(marker)) fail("Theatre mode feature is missing: " + marker);
   }
-  if (!html.includes('alnajat-theatre-mode.js?v=1') || !sw.includes("'./alnajat-theatre-mode.js?v=1'")) {
+  if (!markup.includes('alnajat-theatre-mode.js?v=1') || !sw.includes("'./alnajat-theatre-mode.js?v=1'")) {
     fail("Theatre mode is not loaded by both the page and offline shell");
   } else pass("Immersive theatre mode is wired online and offline with an isolated preference key");
 
