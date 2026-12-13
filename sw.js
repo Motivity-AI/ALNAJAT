@@ -1,5 +1,5 @@
 /* ==================== النجاة — Service Worker ==================== */
-const VERSION = 'najat-v49';
+const VERSION = 'najat-v50';
 const SHELL = [
   './',
   './index.html',
