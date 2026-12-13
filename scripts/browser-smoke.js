@@ -194,9 +194,10 @@ async function main() {
     const firstSceneText = await page.locator("#app .tx").innerText();
     check("Informed-content gate opens and starts the first scene", firstSceneText.length > 40);
     await page.locator("#alnajat-chapter-card .ac-chapter-title").waitFor({ state: "attached", timeout: 5000 });
-    check("Chapter opening card uses the existing heading without changing story text",
+    check("Reduced-motion preference keeps the chapter card hidden and preserves the original scene",
       (await page.locator("#alnajat-chapter-card .ac-chapter-title").innerText()).includes("الفصل الأول") &&
       await page.locator("#app").getAttribute("data-cinema-chapter") === "الفصل الأول: دارفور" &&
+      !(await page.locator("#alnajat-chapter-card").evaluate(node => node.classList.contains("show"))) &&
       (await page.locator("#app .tx").innerText()) === firstSceneText);
 
     const cinemaBar = page.locator("#alnajat-cinema-bar");
