@@ -97,7 +97,7 @@
   }
   function ensureControl() {
     const bar = document.getElementById("alnajat-cinema-bar");
-    if (!bar || bar.querySelector("[data-theatre-toggle]")) { sync(); return; }
+    if (!bar || bar.querySelector("[data-theatre-toggle]")) return;
     const button = document.createElement("button");
     button.type = "button";
     button.setAttribute("data-theatre-toggle", "1");
@@ -124,7 +124,8 @@
     window.toggleLang = wrapped;
   }
   const observer = new MutationObserver(function () {
-    if (document.getElementById("alnajat-cinema-bar")) ensureControl();
+    const bar = document.getElementById("alnajat-cinema-bar");
+    if (bar && !bar.querySelector("[data-theatre-toggle]")) ensureControl();
   });
   observer.observe(document.documentElement, { childList:true, subtree:true });
   document.addEventListener("DOMContentLoaded", refresh);
