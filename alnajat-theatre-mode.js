@@ -34,7 +34,12 @@
       padding-top:clamp(22px,5vh,54px); padding-bottom:clamp(40px,8vh,76px);
     }
     body.alnajat-theatre #app .art {
-      width:100%; aspect-ratio:16/9; max-height:52vh; object-fit:cover;
+      /* Story artwork is an inline SVG, not an external image. Keep it visible
+         when theatre mode overrides the cinematic reveal animation. */
+      display:block !important; visibility:visible !important; opacity:1 !important;
+      animation:none !important; transform:none !important; filter:none !important;
+      width:100%; height:auto; min-height:120px; aspect-ratio:16/9;
+      max-height:52vh; object-fit:contain; overflow:visible;
       border:1px solid #b9865555; border-radius:16px;
       box-shadow:0 22px 70px #0009,0 0 0 1px #fff08;
     }
