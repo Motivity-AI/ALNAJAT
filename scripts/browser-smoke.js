@@ -219,6 +219,21 @@ async function main() {
     check("Cinematic motion preference can be re-enabled independently",
       await page.locator("#app").getAttribute("data-cinematic") === "balanced" &&
       await page.evaluate(() => JSON.parse(localStorage.getItem("alnajat_cinematic_v1") || "{}").enabled === true));
+    const theatreToggle = cinemaBar.locator("[data-theatre-toggle]");
+    await theatreToggle.waitFor({ state: "visible", timeout: 5000 });
+    await theatreToggle.click();
+    check("Theatre mode activates an immersive layout without changing story progress",
+      await page.locator("body").evaluate(node => node.classList.contains("alnajat-theatre")) &&
+      await theatreToggle.getAttribute("aria-pressed") === "true" &&
+      await page.evaluate(() => {
+        const pref = JSON.parse(localStorage.getItem("alnajat_theatre_v1") || "{}");
+        const journey = JSON.parse(localStorage.getItem("najat_saves_v2") || "{}");
+        return pref.enabled === true && journey.auto?.id === "d0";
+      }));
+    await theatreToggle.click();
+    check("Theatre mode exits cleanly and keeps its preference separate",
+      !(await page.locator("body").evaluate(node => node.classList.contains("alnajat-theatre"))) &&
+      await page.evaluate(() => JSON.parse(localStorage.getItem("alnajat_theatre_v1") || "{}").enabled === false));
 
     await page.locator("#app > button.btn").first().click();
     await page.waitForFunction(previous => {
