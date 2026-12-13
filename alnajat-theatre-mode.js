@@ -96,8 +96,20 @@
     }
   }
   function ensureControl() {
-    const bar = document.getElementById("alnajat-cinema-bar");
-    if (!bar || bar.querySelector("[data-theatre-toggle]")) return;
+    const root = document.getElementById("app");
+    if (!root || !root.querySelector(".tx")) return;
+    let bar = document.getElementById("alnajat-cinema-bar");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "alnajat-cinema-bar";
+      bar.setAttribute("role", "group");
+      bar.setAttribute("aria-label", tr("إعدادات المشاهدة السينمائية", "Cinematic viewing settings"));
+      bar.innerHTML = '<span class="cinema-state"><i class="cinema-dot" aria-hidden="true"></i><span data-cinema-label></span></span>';
+      const heading = root.querySelector(".ch");
+      if (heading) heading.insertAdjacentElement("afterend", bar);
+      else root.querySelector(".tx").insertAdjacentElement("beforebegin", bar);
+    }
+    if (bar.querySelector("[data-theatre-toggle]")) return;
     const button = document.createElement("button");
     button.type = "button";
     button.setAttribute("data-theatre-toggle", "1");
@@ -124,8 +136,8 @@
     window.toggleLang = wrapped;
   }
   const observer = new MutationObserver(function () {
-    const bar = document.getElementById("alnajat-cinema-bar");
-    if (bar && !bar.querySelector("[data-theatre-toggle]")) ensureControl();
+    const root = document.getElementById("app");
+    if (root && root.querySelector(".tx")) ensureControl();
   });
   observer.observe(document.documentElement, { childList:true, subtree:true });
   document.addEventListener("DOMContentLoaded", refresh);
