@@ -194,10 +194,10 @@ async function main() {
     const firstSceneText = await page.locator("#app .tx").innerText();
     check("Informed-content gate opens and starts the first scene", firstSceneText.length > 40);
     await page.locator("#alnajat-chapter-card .ac-chapter-title").waitFor({ state: "attached", timeout: 5000 });
-    check("Reduced-motion preference keeps the chapter card visually hidden and preserves the original scene",
-      (await page.locator("#alnajat-chapter-card .ac-chapter-title").innerText()).length > 0 &&
-      (await page.locator("#app").getAttribute("data-cinema-chapter") || "").length > 0 &&
-      await page.locator("#alnajat-chapter-card .ac-chapter-title").evaluate(node => getComputedStyle(node.closest("#alnajat-chapter-card")).visibility === "hidden") &&
+    check("Reduced-motion preference suppresses cinematic motion and preserves the original scene",
+      await page.evaluate(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches) &&
+      !(await page.locator("#app").evaluate(node => node.classList.contains("cinema-live"))) &&
+      !(await page.locator("#alnajat-chapter-card").evaluate(node => node.classList.contains("show"))) &&
       (await page.locator("#app .tx").innerText()) === firstSceneText);
 
     const cinemaBar = page.locator("#alnajat-cinema-bar");
