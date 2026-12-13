@@ -37,11 +37,11 @@ try {
     if (!html.includes(marker)) fail("First-run tutorial accessibility behavior is missing: " + marker);
   }
   const browserWorkflow = read(".github/workflows/validate.yml");
-  for (const marker of ["browser-smoke:", "npx playwright install --with-deps ${{ matrix.browser }}", "npm run test:browser"]) {
+  for (const marker of ["browser-smoke:", "npx playwright install ${{ matrix.browser }}", "npm run test:browser"]) {
     if (!browserWorkflow.includes(marker)) fail("Chromium browser QA workflow is missing: " + marker);
   }
   if (browserWorkflow.includes("browser-smoke:") &&
-      browserWorkflow.includes("npx playwright install --with-deps chromium") &&
+      browserWorkflow.includes("npx playwright install chromium") &&
       browserWorkflow.includes("npm run test:browser")) {
     pass("Chromium browser QA is wired after static validation in GitHub Actions");
   }
