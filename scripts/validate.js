@@ -30,7 +30,7 @@ try {
   if (!read(".github/workflows/validate.yml").includes("browser: [chromium, firefox, webkit]")) {
     fail("Cross-browser release matrix must include Chromium, Firefox and WebKit");
   } else pass("Browser QA matrix covers Chromium, Firefox and WebKit");
-  for (const marker of ["First-run tutorial opens as a labelled modal dialog", "Tutorial closes with Escape and restores focus"]) {
+  for (const marker of ["First-run tutorial opens as a labelled modal dialog", "Tutorial closes with Escape and restores focus", "Cinematic controls are available and labelled on a story scene", "Cinematic motion can be disabled without changing the story or save", "Cinematic motion preference can be re-enabled independently"]) {
     if (!browserTest.includes(marker)) fail("Browser suite is missing tutorial accessibility coverage: " + marker);
   }
   for (const marker of ["window.closeHowToPlay = function()", 'pn.setAttribute("role","dialog")', 'pn.setAttribute("aria-modal","true")', 'event.key==="Escape"']) {
