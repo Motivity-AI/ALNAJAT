@@ -19,7 +19,7 @@ const SHELL = [
   './alnajat-message-quest.js?v=1',
   './alnajat-after-road.js?v=1',
   './alnajat-journey-archive.js?v=1',
-  './alnajat-cinematic-director.js?v=1',
+  './alnajat-cinematic-director.js?v=2',
   './sources.html',
   './privacy.html',
 ];
