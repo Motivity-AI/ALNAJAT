@@ -97,7 +97,7 @@ try {
   for (const marker of ["prefers-reduced-motion:reduce", "alnajat_cinematic_v1", "window.matchMedia", "function ensureBar()", "function markScene()"]) {
     if (!cinematic.includes(marker)) fail("Cinematic direction guard missing: " + marker);
   }
-  if (!html.includes("alnajat-cinematic-director.js?v=1") || !sw.includes("'./alnajat-cinematic-director.js?v=1'")) {
+  if (!html.includes("alnajat-cinematic-director.js?v=2") || !sw.includes("'./alnajat-cinematic-director.js?v=2'")) {
     fail("Cinematic director is not loaded by both page and offline shell");
   } else pass("Cinematic director is wired into the page and offline shell");
   if (/\b(fetch|XMLHttpRequest|sendBeacon|WebSocket)\s*\(/.test(cinematic)) fail("Cinematic director must not make network requests");
