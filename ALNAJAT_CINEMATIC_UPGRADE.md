@@ -5,6 +5,7 @@ This branch adds a presentation-only cinematic director. It does not edit canoni
 
 ## Implemented
 - Subtle scene-entry motion for existing scene text and artwork.
+- A brief chapter-opening title card derived only from the existing chapter heading; no new story text is introduced.
 - Cinematic framing and a restrained camera drift for existing artwork.
 - A bilingual, accessible motion toggle.
 - Respect for `prefers-reduced-motion`; motion is disabled automatically for users requesting reduced motion.
