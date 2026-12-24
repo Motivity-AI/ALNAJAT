@@ -104,6 +104,32 @@ async function main() {
     check("Initial Arabic menu and page metadata render", (await page.locator("#app h1").innerText()).includes("النجاة") &&
       await page.evaluate(() => document.title.includes("النجاة") &&
         document.querySelector('meta[property="og:locale"]')?.content === "ar_SD"));
+    const rebirthDock = page.locator("#alnajat-rebirth-dock");
+    await rebirthDock.waitFor({ state: "visible", timeout: 5000 });
+    check("Rebirth identity dock renders without replacing the original story menu",
+      await rebirthDock.getByText("ALNAJAT").count() === 1 && await page.locator("#app h1").count() === 1);
+    const originalStorySave = await page.evaluate(() => localStorage.getItem("najat_saves_v2"));
+    await rebirthDock.getByRole("button", { name: "دفتر الأشياء" }).click();
+    const rebirthDialog = page.locator("#alnajat-rebirth-dialog");
+    await rebirthDialog.getByText("دفتر الأشياء التي بقيت").waitFor({ state: "visible" });
+    check("Rebirth companion journal opens as an accessible modal",
+      await rebirthDialog.locator('[role="dialog"][aria-modal="true"]').count() === 1 &&
+      await rebirthDialog.locator(".alnajat-rebirth-card").count() === 5);
+    await rebirthDialog.getByRole("button", { name: /صورة ناقصة/ }).click();
+    await rebirthDialog.getByRole("button", { name: "احفظ في دفتري" }).click();
+    check("A companion memory fragment saves independently of canonical story progress",
+      await page.evaluate(expected => localStorage.getItem("najat_saves_v2") === expected &&
+        JSON.parse(localStorage.getItem("alnajat_rebirth_journal_v1") || "[]").includes("photo"), originalStorySave));
+    await rebirthDialog.getByRole("button", { name: "إغلاق" }).click();
+    await rebirthDock.getByRole("button", { name: "الألوان" }).click();
+    check("Rebirth palette can be changed independently",
+      await page.locator("body").getAttribute("data-alnajat-rebirth-palette") === "dawn");
+    await rebirthDock.getByRole("button", { name: "إيقاف الهوية الجديدة" }).click();
+    check("Rebirth visual layer can be disabled without changing story data",
+      await page.locator("body.alnajat-rebirth").count() === 0 &&
+      await page.evaluate(expected => localStorage.getItem("najat_saves_v2") === expected, originalStorySave));
+    await rebirthDock.getByRole("button", { name: "تفعيل الهوية الجديدة" }).click();
+    check("Rebirth visual layer can be re-enabled", await page.locator("body.alnajat-rebirth").count() === 1);
 
     await page.getByRole("button", { name: /الفصل التالي: وطن يتّسع للجميع/ }).waitFor({ state: "visible", timeout: 5000 });
     check("Next Chapter is discoverable from the main menu", await page.getByRole("button", { name: /الفصل التالي: وطن يتّسع للجميع/ }).count() === 1);
@@ -626,7 +652,7 @@ async function main() {
     if (engineName === "webkit") {
       const cachedShell = await page.evaluate(async () => {
         const names = await caches.keys();
-        const urls = [new URL("./", location.href).href, new URL("privacy.html", location.href).href, new URL("alnajat-all-sudan.js?v=2", location.href).href, new URL("alnajat-next-chapter.js?v=3", location.href).href, new URL("alnajat-message-quest.js?v=1", location.href).href];
+        const urls = [new URL("./", location.href).href, new URL("privacy.html", location.href).href, new URL("alnajat-all-sudan.js?v=2", location.href).href, new URL("alnajat-next-chapter.js?v=3", location.href).href, new URL("alnajat-message-quest.js?v=1", location.href).href, new URL("alnajat-rebirth.js?v=1", location.href).href];
         const results = await Promise.all(names.map(async name => {
           const cache = await caches.open(name);
           return Promise.all(urls.map(url => cache.match(url)));
