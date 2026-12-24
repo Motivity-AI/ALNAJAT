@@ -108,6 +108,21 @@ try {
   if (!html.includes("alnajat-cinematic-director.js?v=2") || !sw.includes("'./alnajat-cinematic-director.js?v=2'")) {
     fail("Cinematic director is not loaded by both page and offline shell");
   } else pass("Cinematic director is wired into the page and offline shell");
+  const rebirth = read("alnajat-rebirth.js");
+  for (const marker of ["ALNAJAT REBIRTH", "alnajat_rebirth_preferences_v1", "alnajat_rebirth_journal_v1", "function detectMood()", "function openJournal()", "prefers-reduced-motion:reduce", "The key that opened no door", "A photograph with a missing edge"]) {
+    if (!rebirth.includes(marker)) fail("Rebirth layer is missing required feature: " + marker);
+  }
+  if (!html.includes("alnajat-rebirth.js?v=1") || !sw.includes("'./alnajat-rebirth.js?v=1'")) {
+    fail("Rebirth layer is not loaded by both the page and offline shell");
+  } else pass("Rebirth layer is wired into the online page and offline shell");
+  if (/\b(fetch|XMLHttpRequest|sendBeacon|WebSocket)\s*\(/.test(rebirth)) fail("Rebirth layer must not make network requests");
+  else pass("Rebirth companion layer makes no network requests");
+  try {
+    execFileSync(process.execPath, ["--check", path.join(root, "alnajat-rebirth.js")], { stdio: "pipe" });
+    pass("Syntax OK: alnajat-rebirth.js");
+  } catch (e) {
+    fail("JavaScript syntax error in alnajat-rebirth.js\n" + (e.stderr ? e.stderr.toString() : e.message));
+  }
   if (/\b(fetch|XMLHttpRequest|sendBeacon|WebSocket)\s*\(/.test(cinematic)) fail("Cinematic director must not make network requests");
   else pass("Cinematic director has no external network requests");
   const version = (sw.match(/const VERSION\s*=\s*'([^']+)'/) || [])[1];
