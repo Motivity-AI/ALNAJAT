@@ -243,7 +243,13 @@
     let timer = null;
     const observer = new MutationObserver(() => {
       if (timer) clearTimeout(timer);
-      timer = setTimeout(() => { applyPalette(); }, 80);
+      timer = setTimeout(() => {
+        // The canonical game renderer may replace #app contents after boot.
+        // Re-attach the additive dock if that happens; never touch story nodes.
+        if (!document.getElementById("alnajat-rebirth-dock")) createDock();
+        if (!document.getElementById("alnajat-rebirth-dialog")) createDialog();
+        applyPalette();
+      }, 80);
     });
     observer.observe(app, {subtree:true, childList:true, characterData:true});
     const bodyObserver = new MutationObserver(() => applyPalette());
