@@ -137,7 +137,7 @@
     const mood = prefs.palette === "auto" ? detectMood() : prefs.palette;
     const selected = palettes[mood] || palettes.dawn;
     const root = document.body;
-    root.classList.add("alnajat-rebirth");
+    root.classList.toggle("alnajat-rebirth", !!prefs.enabled);
     root.style.setProperty("--rb-bg", selected.bg);
     root.style.setProperty("--rb-fg", selected.fg);
     root.style.setProperty("--rb-card", selected.card);
